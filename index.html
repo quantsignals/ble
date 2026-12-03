@@ -1,248 +1,611 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <title>BLE Device Connector</title>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width, initial-scale=1" name="viewport"/>
+        <title>
+            City Tech BLE Connect
+        </title>
+        <style>
 
-    <style>
-        body {
-            background-color: #007bff; 
-            color: white;            
-            font-family: Arial, sans-serif;
-            padding: 20px;
-        }
-
-        h1 {
-            font-size: 2em; 
-            color: white; 
-            text-align: center;
-            margin-bottom: 0.5em;
-        }
-
-        h2 {
-            font-size: 1.5em; 
-            color: #fcc203; text-align: center;
-            margin-top: 0;
-        }
-
-        input[type="text"], select, textarea {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 0px;
-            border: none;
-            border-radius: 5px;
-        }
-
-        button {
-            background-color: #0056b3; /* Darker blue for buttons */
-            color: white;
-            cursor: pointer;
-            width: 100%;
-            padding: 10px;
-            margin-top: 10px;
-            margin-bottom: 0px;
-            border: none;
-            border-radius: 5px;            
-        }
-
-        button:disabled {
-            background-color: #cccccc;
-            cursor: default;
-        }
-
-        input[type="text"], select, textarea {
-            background-color: white;
-            color: black;
-        }
-
-        #output {
-            height: 100px;
-            resize: none;
-        }
-        footer {
-            color: #91cee6; /* Light blue color */
-            text-align: right; /* Align text to the right */
-            font-size: small; /* Smaller font size for a humble look */
-            margin-top: 50px; /* Space from the content above */
-        }     
-        .field-label {
-            display: block; 
-            color: white;
-            font-size: 0.5em; 
-            margin-top: 0px; 
-            margin-bottom: 0px; 
-            text-align: left; 
-        }           
-    </style>
-</head>
-<body>
-    <h1>CITY TECH BLE CONNECT</h1>
-    <h2>Electro Mech Systems CET 2461</h2>
-    <button id="scan">Scan for BLE Devices</button>
-    <button id="disconnect" disabled>Disconnect</button>
-    <br><br>
-    <label for="deviceName" class="field-label">Connected Device Name</label>    
-    <input type="text" id="deviceName" placeholder="Disconnected" readonly>   
-    <br><br>
-    <label for="serviceList" class="field-label">Service</label>    
-    <select id="serviceList" disabled></select>
-    <br><br>
-    <label for="characteristicList" class="field-label">Characteristic</label>    
-    <select id="characteristicList" disabled></select>
-    <br><br>
-    <label for="inputText" class="field-label">Send</label>    
-    <input type="text" id="inputText" placeholder="Enter text to send" disabled>
-    <button id="send" disabled>Send</button>
-    <br><br>
-    <label for="output" class="field-label">Received</label>      
-    <textarea id="output" readonly></textarea>
-    <footer>
-         Prof. M. A. Rhode, Fall 2023
-    </footer>
-
-    <script>
-        class BLEManager {
-            constructor() {
-                this.device = null;
-                this.selectedService = null;
-                this.selectedCharacteristic = null;
+            * {
+                box-sizing: border-box;
             }
 
-            async request() {
-                let options = { "acceptAllDevices": true, "optionalServices": ['battery_service', 'heart_rate', 0xffe0] };
-                try {
-                    const device = await navigator.bluetooth.requestDevice(options);
-                    this.device = device;
-                    document.getElementById('deviceName').value = device.name || 'Unknown Device';
-                    this.connect();
-                } catch (error) {
-                    console.error('Error in scanning devices:', error);
+            body {
+                background: #007bff;
+                color: white;
+                font: 16px Arial,sans-serif;
+                margin: 0;
+                padding: 20px;
+            }
+
+            main {
+                max-width: 760px;
+                margin: auto;
+            }
+
+            h1,h2 {
+                text-align: center;
+                margin: 0 0 12px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.3em;
+                color: #fcc203;
+            }
+
+            label {
+                display: block;
+                font-size: .85em;
+                margin: 12px 0 5px;
+            }
+
+            input,select,textarea,button {
+                width: 100%;
+                padding: 10px;
+                border: 0;
+                border-radius: 5px;
+                font: inherit;
+            }
+
+            input,select,textarea {
+                background: white;
+                color: #162c42;
+            }
+
+            button {
+                background: #0056b3;
+                color: white;
+                cursor: pointer;
+                margin-top: 8px;
+            }
+
+            button:disabled {
+                background: #ccc;
+                color: #444;
+                cursor: default;
+            }
+
+            fieldset {
+                border: 1px solid #a6d4ff;
+                border-radius: 5px;
+                padding: 14px;
+                margin: 18px 0;
+                min-width: 0;
+            }
+
+            legend {
+                font-weight: bold;
+            }
+
+            .pair {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            small {
+                display: block;
+                line-height: 1.5;
+                margin-top: 8px;
+            }
+
+            #output {
+                height: 180px;
+                resize: vertical;
+                font-family: monospace;
+                font-size: .85em;
+            }
+
+            #status {
+                background: #0056b3;
+                padding: 10px;
+                border-radius: 5px;
+                overflow-wrap: anywhere;
+            }
+
+            #details {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                font: 13px/1.5 monospace;
+                background: white;
+                color: #162c42;
+                padding: 10px;
+                border-radius: 5px;
+            }
+
+            footer {
+                text-align: right;
+                color: #d4eaff;
+                font-size: small;
+                margin-top: 25px;
+            }
+
+            @media (max-width:500px) {
+                .pair {
+                    grid-template-columns: 1fr;
                 }
-            }
 
-            async connect() {
-                if (!this.device) {
-                    return Promise.reject('No device selected.');
+                h1 {
+                    font-size: 1.5em;
                 }
-                try {
-                    await this.device.gatt.connect();
-                    document.getElementById('disconnect').disabled = false;
-                    this.device.addEventListener('gattserverdisconnected', this.onDisconnected.bind(this));
-                    await this.listServices();
-                } catch (error) {
-                    console.error('Connection error:', error);
+
+            }
+
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>
+                CITY TECH BLE CONNECT
+            </h1>
+            <h2>
+                Bluetooth Low Energy Explorer
+            </h2>
+            <div class="pair">
+                <button id="scan">
+                    Scan for BLE Devices
+                </button>
+                <button disabled="" id="disconnect">
+                    Disconnect
+                </button>
+            </div>
+            <p id="status" role="status">
+                Disconnected. Use Chrome or Edge with Bluetooth enabled.
+            </p>
+            <label for="deviceName">
+                Connected Device Name
+            </label>
+            <input id="deviceName" placeholder="Disconnected" readonly=""/>
+            <label for="extraService">
+                Additional service UUID (optional, before scanning)
+            </label>
+            <input id="extraService" placeholder="e.g. 12345678-1234-1234-1234-123456789abc"/>
+            <fieldset>
+                <legend>
+                    1. Discover Services and Characteristics
+                </legend>
+                <label for="serviceList">
+                    Service UUID
+                </label>
+                <select disabled="" id="serviceList">
+                </select>
+                <small>
+                    Only services authorized by the browser are accessible.
+                </small>
+                <label for="details">
+                    Discovered characteristics and properties (RX/TX from device perspective)
+                </label>
+                <div id="details">
+                    Connect a device first.
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>
+                    2. Send — Write a Characteristic
+                </legend>
+                <label for="writeList">
+                    Writable characteristic
+                </label>
+                <select disabled="" id="writeList">
+                </select>
+                <label for="mode">
+                    Message format
+                </label>
+                <select id="mode">
+                    <option value="text">
+                        Plain text (HM-10)
+                    </option>
+                    <option value="microblue">
+                        MicroBlue — ID and value
+                    </option>
+                    <option value="hex">
+                        Raw hexadecimal bytes
+                    </option>
+                </select>
+                <div id="plainFields">
+                    <label for="inputText">
+                        Data to send
+                    </label>
+                    <input id="inputText" placeholder="Enter text"/>
+                </div>
+                <div hidden="" id="microFields">
+                    <div class="pair">
+                        <div>
+                            <label for="messageId">
+                                Message ID
+                            </label>
+                            <input id="messageId" value="sw0"/>
+                        </div>
+                        <div>
+                            <label for="messageValue">
+                                Value
+                            </label>
+                            <input id="messageValue" value="1"/>
+                        </div>
+                    </div>
+                </div>
+                <button disabled="" id="send">
+                    Send
+                </button>
+                <label for="sentHex">
+                    Last transmitted bytes (HEX)
+                </label>
+                <input id="sentHex" readonly=""/>
+            </fieldset>
+            <fieldset>
+                <legend>
+                    3. Receive — Read or Subscribe
+                </legend>
+                <label for="receiveList">
+                    Readable / notifiable characteristic
+                </label>
+                <select disabled="" id="receiveList">
+                </select>
+                <button disabled="" id="read">
+                    Read Current Value
+                </button>
+                <button disabled="" id="subscribe">
+                    Subscribe to Notifications
+                </button>
+                <button disabled="" id="unsubscribe">
+                    Stop Notifications
+                </button>
+                <label for="output">
+                    Received data (decoded and hexadecimal)
+                </label>
+                <textarea id="output" readonly=""></textarea>
+                <button id="clear">
+                    Clear Log
+                </button>
+            </fieldset>
+            <footer>
+                Prof. M. A. Rhode · City Tech · BLE Education Tool
+            </footer>
+            <script>
+
+                'use strict';
+
+                // MicroBlue service and characteristic UUIDs
+                const SERVICE = '19b10000-e8f2-537e-4f6c-d104768a1214';
+                const RX = '19b10001-e8f2-537e-4f6c-d104768a1214';
+                const TX = '19b10002-e8f2-537e-4f6c-d104768a1214';
+                const getElement = id => document.getElementById(id);
+                const encoder = new TextEncoder();
+                const decoder = new TextDecoder();
+                const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+
+                // Convert an ID and value into the MicroBlue wire format.
+                function encodeMicroBlue(id, value) {
+                    const a = encoder.encode(id);
+                    const b = encoder.encode(value);
+                    if (!a.length || a.length > 32 || b.length > 128 || [...a, ...b].some(x => x >= 1 && x <= 3)) {
+                        throw new Error('ID must be 1–32 bytes; value at most 128 bytes; neither may contain framing bytes 01, 02, 03.');
+                    }
+                    return Uint8Array.of(1, ...a, 2, ...b, 3);
                 }
-            }
 
-            async listServices() {
-                const services = await this.device.gatt.getPrimaryServices();
-                this.populateOptions(services, document.getElementById('serviceList'));
-            }
-
-            async listCharacteristics(serviceUuid) {
-                this.selectedService = await this.device.gatt.getPrimaryService(serviceUuid);
-                const characteristics = await this.selectedService.getCharacteristics();
-                this.populateOptions(characteristics, document.getElementById('characteristicList'));
-            }
-
-            populateOptions(items, element) {
-                element.innerHTML = '';
-                for (const item of items) {
-                    const option = document.createElement('option');
-                    option.value = item.uuid;
-                    option.textContent = `UUID: ${item.uuid}`;
-                    element.appendChild(option);
+                // Decode a complete incoming MicroBlue frame.
+                function decodeMicroBlue(bytes) {
+                    const split = bytes.indexOf(2);
+                    if (bytes[0] !== 1 || bytes[bytes.length - 1] !== 3 || split < 2 || split > 33 || bytes.length - split - 2 > 128) {
+                        return null;
+                    }
+                    const id = bytes.slice(1, split);
+                    const value = bytes.slice(split + 1, -1);
+                    if ([...id, ...value].some(x => x >= 1 && x <= 3)) {
+                        return null;
+                    }
+                    return `${decoder.decode(id)} = ${decoder.decode(value)}`;
                 }
-                element.disabled = false;
-            }
 
-            async selectCharacteristic(characteristicUuid) {
-                this.selectedCharacteristic = await this.selectedService.getCharacteristic(characteristicUuid);
-                this.selectedCharacteristic.addEventListener('characteristicvaluechanged', this.handleCharacteristicValueChanged.bind(this));
-                await this.selectedCharacteristic.startNotifications();
-                document.getElementById('inputText').disabled = false;
-                document.getElementById('send').disabled = false;
-            }
-
-            handleCharacteristicValueChanged(event) {
-                const value = event.target.value;
-                const decodedString = new TextDecoder().decode(value);
-                document.getElementById('output').textContent = decodedString;
-            }
-
-            async writeFFE(data) {
-                if (!this.selectedCharacteristic) {
-                    throw 'No characteristic selected.';
+                function encodeHex(text) {
+                    const s = text.replace(/\s+/g, '');
+                    if (!s.length || s.length % 2 || !/^[0-9a-f]+$/i.test(s)) {
+                        throw new Error('Enter complete hexadecimal byte pairs, e.g. 01 73 77 30 02 31 03.');
+                    }
+                    return Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
                 }
-                await this.selectedCharacteristic.writeValue(new TextEncoder().encode(data));
-            }
 
-            disconnect() {
-                if (this.device) {
-                    this.device.gatt.disconnect();
-                    this.device = null; 
+                function properties(c) {
+                    return ['read', 'write', 'writeWithoutResponse', 'notify', 'indicate'].filter(p => c.properties[p]).join(' / ');
                 }
-            }
 
-            onDisconnected() {
-                console.log('Device is disconnected.');
-                this.updateUIOnDisconnect();
-            }
+                function populate(el, items, preferred, describe) {
+                    el.replaceChildren();
+                    for (const item of items) {
+                        const option = document.createElement('option');
+                        option.value = item.uuid;
+                        option.textContent = describe(item);
+                        el.append(option);
+                    }
+                    if (items.some(item => item.uuid === preferred)) {
+                        el.value = preferred;
+                    }
+                    el.disabled = !items.length;
+                }
 
-            updateUIOnDisconnect() {
-                document.getElementById('deviceName').value = "Disconnected";
-                this.toggleUIElements(true);
-            }
+                // Manage discovery, connection, and characteristic operations.
+                class BLEManager {
 
-            toggleUIElements(disabled) {
-                document.getElementById('disconnect').disabled = disabled;
-                document.getElementById('serviceList').disabled = disabled;
-                document.getElementById('characteristicList').disabled = disabled;
-                document.getElementById('inputText').disabled = disabled;
-                document.getElementById('send').disabled = disabled;
-            }
-        }
+                    constructor() {
+                        this.device = null;
+                        this.services = [];
+                        this.characteristics = [];
+                        this.subscribed = null;
+                        this.busy = false;
+                        this.epoch = 0;
+                        this.onValue = event => {
+                            if (event.target === this.subscribed) {
+                                this.logValue(event.target.value, 'NOTIFY', event.target.uuid);
+                            }
+                        };
+                        this.onDisconnect = event => {
+                            if (event.target === this.device) {
+                                this.reset();
+                            }
+                        };
+                    }
 
-        var bleManager = new BLEManager();
+                    status(text) {
+                        getElement('status').textContent = text;
+                    }
 
-        document.querySelector('#scan').addEventListener('click', async () => await bleManager.request());
-        document.querySelector('#disconnect').addEventListener('click', () => bleManager.disconnect());
+                    get connected() {
+                        return !!this.device?.gatt?.connected;
+                    }
 
-        // Shared handler for service selection
-        const handleServiceSelection = async (value) => {
-            if (value) {
-                await bleManager.listCharacteristics(value);
-            }
-        };
+                    get writer() {
+                        return this.characteristics.find(c => c.uuid === getElement('writeList').value);
+                    }
 
-        // Shared handler for characteristic selection
-        const handleCharacteristicSelection = async (value) => {
-            if (value) {
-                await bleManager.selectCharacteristic(value);
-            }
-        };
+                    get receiver() {
+                        return this.characteristics.find(c => c.uuid === getElement('receiveList').value);
+                    }
 
-        document.querySelector('#serviceList').addEventListener('change', (event) => handleServiceSelection(event.target.value));
-        document.querySelector('#serviceList').addEventListener('click', (event) => handleServiceSelection(event.target.value));
+                    refresh() {
+                        const ready = this.connected && !this.busy;
+                        getElement('scan').disabled = this.busy || this.connected;
+                        getElement('disconnect').disabled = !ready;
+                        getElement('extraService').disabled = this.busy || this.connected;
+                        getElement('serviceList').disabled = !ready || !this.services.length;
+                        getElement('writeList').disabled = !ready || !getElement('writeList').options.length;
+                        getElement('receiveList').disabled = !ready || !getElement('receiveList').options.length;
+                        getElement('send').disabled = !ready || !this.writer;
+                        getElement('read').disabled = !ready || !this.receiver?.properties.read;
+                        getElement('subscribe').disabled = !ready || !!this.subscribed || !(this.receiver?.properties.notify || this.receiver?.properties.indicate);
+                        getElement('unsubscribe').disabled = !ready || !this.subscribed;
+                        getElement('receiveList').disabled ||= !!this.subscribed;
+                        getElement('serviceList').disabled ||= !!this.subscribed;
+                    }
 
-        document.querySelector('#characteristicList').addEventListener('change', (event) => handleCharacteristicSelection(event.target.value));
-        document.querySelector('#characteristicList').addEventListener('click', (event) => handleCharacteristicSelection(event.target.value));
+                    async run(action) {
+                        if (this.busy) {
+                            return;
+                        }
+                        this.busy = true;
+                        this.refresh();
+                        try {
+                            await action();
+                        }
+                        catch (error) {
+                            this.status(`Error: ${error.message || error}`);
+                            console.error(error);
+                        }
+                        finally {
+                            this.busy = false;
+                            this.refresh();
+                        }
+                    }
 
-        document.querySelector('#inputText').addEventListener('keypress', function(event) {
-        if (event.key === 'Enter') {
-            event.preventDefault(); // Prevent the default action to stop form submission
-            document.querySelector('#send').click(); // Trigger click on the send button
-        }
-        });
+                    async request() {
+                        if (!navigator.bluetooth) {
+                            throw new Error('Web Bluetooth unavailable. Use a supported Chrome/Edge browser on HTTPS.');
+                        }
+                        const optionalServices = ['battery_service', 'heart_rate', 0xffe0, 0x1800, SERVICE];
+                        const extra = getElement('extraService').value.trim();
+                        if (extra) {
+                            if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(extra)) {
+                                throw new Error('Enter a full 128-bit service UUID.');
+                            }
+                            optionalServices.push(extra.toLowerCase());
+                        }
+                        this.status('Choose a Bluetooth device.');
+                        const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices });
+                        this.device = device;
+                        const epoch = ++this.epoch;
+                        device.addEventListener('gattserverdisconnected', this.onDisconnect);
+                        try {
+                            await device.gatt.connect();
+                            this.services = await device.gatt.getPrimaryServices();
+                            if (epoch !== this.epoch) {
+                                throw new Error('Device disconnected.');
+                            }
+                            getElement('deviceName').value = device.name || 'Unknown Device';
+                            populate(getElement('serviceList'), this.services, SERVICE, s => `${s.uuid}${s.uuid === SERVICE ? ' — MicroBlue' : ''}`);
+                            if (this.services.length) {
+                                await this.listCharacteristics();
+                            }
+                            this.status('Connected. Select a characteristic to write, read or subscribe.');
+                        }
+                        catch (error) {
+                            if (device.gatt.connected) {
+                                device.gatt.disconnect();
+                            }
+                            this.reset();
+                            throw error;
+                        }
+                    }
 
-        document.querySelector('#send').addEventListener('click', async () => {
-            try {
-                const textToSend = document.querySelector('#inputText').value;
-                await bleManager.writeFFE(textToSend);
-            } catch (error) {
-                console.error(error);
-                alert('Send failed: ' + error);
-            }
-        });
-    </script>
-</body>
+                    async listCharacteristics() {
+                        const service = this.services.find(s => s.uuid === getElement('serviceList').value);
+                        if (!service) {
+                            return;
+                        }
+                        const epoch = this.epoch;
+                        this.characteristics = [];
+                        getElement('writeList').replaceChildren();
+                        getElement('receiveList').replaceChildren();
+                        getElement('details').textContent = 'Discovering…';
+                        const chars = await service.getCharacteristics();
+                        if (epoch !== this.epoch) {
+                            return;
+                        }
+                        this.characteristics = chars;
+                        const name = c => `${c.uuid}${c.uuid === RX ? ' — RX' : c.uuid === TX ? ' — TX' : ''} (${properties(c)})`;
+                        getElement('details').textContent = chars.map(c => name(c)).join('\n') || 'No accessible characteristics.';
+                        populate(getElement('writeList'), chars.filter(c => c.properties.write || c.properties.writeWithoutResponse), RX, name);
+                        populate(getElement('receiveList'), chars.filter(c => c.properties.read || c.properties.notify || c.properties.indicate), TX, name);
+                        getElement('mode').value = service.uuid === SERVICE ? 'microblue' : 'text';
+                        updateMode();
+                    }
+
+                    async send() {
+                        const c = this.writer;
+                        if (!c) {
+                            throw new Error('Select a writable characteristic.');
+                        }
+                        const mode = getElement('mode').value;
+                        let bytes;
+                        if (mode === 'microblue') {
+                            bytes = encodeMicroBlue(getElement('messageId').value, getElement('messageValue').value);
+                        }
+                        else if (mode === 'hex') {
+                            bytes = encodeHex(getElement('inputText').value);
+                        }
+                        else {
+                            bytes = encoder.encode(getElement('inputText').value);
+                        }
+                        if (!bytes.length) {
+                            throw new Error('Enter data to send.');
+                        }
+                        // Keep MicroBlue writes within the default ATT payload size for classroom commands.
+                        if (mode === 'microblue' && bytes.length > 20) {
+                            throw new Error('For this demo, keep MicroBlue messages at most 20 encoded bytes.');
+                        }
+                        if (c.properties.write) {
+                            await c.writeValueWithResponse(bytes);
+                        }
+                        else if (c.properties.writeWithoutResponse) {
+                            await c.writeValueWithoutResponse(bytes);
+                        }
+                        else {
+                            throw new Error('Characteristic is not writable.');
+                        }
+                        getElement('sentHex').value = hex(bytes);
+                        this.status('Write completed. Observe the device.');
+                    }
+
+                    logValue(view, operation, uuid) {
+                        const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+                        const mode = getElement('mode').value;
+                        let decoded;
+                        if (uuid === TX || mode === 'microblue') {
+                            decoded = decodeMicroBlue(bytes) ?? '(not a complete MicroBlue frame)';
+                        }
+                        else if (mode === 'hex') {
+                            decoded = '(raw bytes)';
+                        }
+                        else {
+                            decoded = decoder.decode(bytes);
+                        }
+                        const line = `${operation}: ${decoded} | HEX: ${hex(bytes)}\n`;
+                        getElement('output').value = (getElement('output').value + line).split('\n').slice(-201).join('\n');
+                        getElement('output').scrollTop = getElement('output').scrollHeight;
+                    }
+
+                    async read() {
+                        const c = this.receiver;
+                        if (!c?.properties.read) {
+                            throw new Error('Characteristic is not readable.');
+                        }
+                        this.logValue(await c.readValue(), 'READ', c.uuid);
+                        this.status('Read completed.');
+                    }
+
+                    async subscribe() {
+                        const c = this.receiver;
+                        if (!c || !(c.properties.notify || c.properties.indicate)) {
+                            throw new Error('Characteristic does not support notifications or indications.');
+                        }
+                        this.subscribed = c;
+                        c.addEventListener('characteristicvaluechanged', this.onValue);
+                        try {
+                            await c.startNotifications();
+                            this.status('Subscribed. Change a sensor or press a button on the device.');
+                        }
+                        catch (error) {
+                            c.removeEventListener('characteristicvaluechanged', this.onValue);
+                            this.subscribed = null;
+                            throw error;
+                        }
+                    }
+
+                    async unsubscribe() {
+                        const c = this.subscribed;
+                        if (!c) {
+                            return;
+                        }
+                        await c.stopNotifications();
+                        c.removeEventListener('characteristicvaluechanged', this.onValue);
+                        this.subscribed = null;
+                        this.status('Notifications stopped.');
+                    }
+
+                    disconnect() { if (this.connected) {
+                        this.device.gatt.disconnect();
+                    } this.reset(); }
+
+                    reset() {
+                        ++this.epoch;
+                        this.subscribed?.removeEventListener('characteristicvaluechanged', this.onValue);
+                        this.device?.removeEventListener('gattserverdisconnected', this.onDisconnect);
+                        this.device = null;
+                        this.services = [];
+                        this.characteristics = [];
+                        this.subscribed = null;
+                        for (const id of ['serviceList', 'writeList', 'receiveList']) {
+                            getElement(id).replaceChildren();
+                        }
+                        getElement('deviceName').value = '';
+                        getElement('details').textContent = 'Connect a device first.';
+                        getElement('sentHex').value = '';
+                        this.status('Disconnected.');
+                        this.refresh();
+                    }
+                }
+
+                function updateMode() {
+                    const mode = getElement('mode').value;
+                    getElement('microFields').hidden = mode !== 'microblue';
+                    getElement('plainFields').hidden = mode === 'microblue';
+                    getElement('inputText').placeholder = mode === 'hex' ? '01 73 77 30 02 31 03' : 'Enter text to send';
+                }
+                const ble = new BLEManager();
+                for (const [id, action] of Object.entries({ scan: 'request', disconnect: 'disconnect', send: 'send', read: 'read', subscribe: 'subscribe', unsubscribe: 'unsubscribe' })) {
+                    getElement(id).addEventListener('click', () => ble.run(() => ble[action]()));
+                }
+                getElement('serviceList').addEventListener('change', () => ble.run(() => ble.listCharacteristics()));
+                getElement('writeList').addEventListener('change', () => ble.refresh());
+                getElement('receiveList').addEventListener('change', () => ble.refresh());
+                getElement('mode').addEventListener('change', updateMode);
+                getElement('clear').addEventListener('click', () => getElement('output').value = '');
+                for (const id of ['inputText', 'messageId', 'messageValue']) {
+
+                    getElement(id).addEventListener('keydown', e => { if (e.key === 'Enter') {
+                        e.preventDefault();
+                        getElement('send').click();
+                    } });
+                }
+                updateMode();
+                ble.refresh();
+
+            </script>
+        </main>
+    </body>
 </html>
