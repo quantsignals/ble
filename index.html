@@ -187,7 +187,7 @@
             </fieldset>
             <fieldset>
                 <legend>
-                    2. Send — Write a Characteristic
+                    2. Write a Characteristic
                 </legend>
                 <label for="writeList">
                     Writable characteristic
@@ -202,7 +202,7 @@
                         Plain text (HM-10)
                     </option>
                     <option value="microblue">
-                        MicroBlue — ID and value
+                        MicroBlue (ID and value)
                     </option>
                     <option value="hex">
                         Raw hexadecimal bytes
@@ -240,7 +240,7 @@
             </fieldset>
             <fieldset>
                 <legend>
-                    3. Receive — Read or Subscribe
+                    3. Read or Subscribe
                 </legend>
                 <label for="receiveList">
                     Readable / notifiable characteristic
@@ -427,7 +427,7 @@
                                 throw new Error('Device disconnected.');
                             }
                             getElement('deviceName').value = device.name || 'Unknown Device';
-                            populate(getElement('serviceList'), this.services, SERVICE, s => `${s.uuid}${s.uuid === SERVICE ? ' — MicroBlue' : ''}`);
+                            populate(getElement('serviceList'), this.services, SERVICE, s => `${s.uuid}${s.uuid === SERVICE ? ' (MicroBlue)' : ''}`);
                             if (this.services.length) {
                                 await this.listCharacteristics();
                             }
@@ -457,7 +457,7 @@
                             return;
                         }
                         this.characteristics = chars;
-                        const name = c => `${c.uuid}${c.uuid === RX ? ' — RX' : c.uuid === TX ? ' — TX' : ''} (${properties(c)})`;
+                        const name = c => `${c.uuid}${c.uuid === RX ? ' RX' : c.uuid === TX ? ' TX' : ''} (${properties(c)})`;
                         getElement('details').textContent = chars.map(c => name(c)).join('\n') || 'No accessible characteristics.';
                         populate(getElement('writeList'), chars.filter(c => c.properties.write || c.properties.writeWithoutResponse), RX, name);
                         populate(getElement('receiveList'), chars.filter(c => c.properties.read || c.properties.notify || c.properties.indicate), TX, name);
