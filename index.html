@@ -505,7 +505,7 @@
                         const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
                         const mode = getElement('mode').value;
                         let decoded;
-                        if (uuid === TX || mode === 'microblue') {
+                        if (mode === 'microblue') {
                             decoded = decodeMicroBlue(bytes) ?? '(not a complete MicroBlue frame)';
                         }
                         else if (mode === 'hex') {
